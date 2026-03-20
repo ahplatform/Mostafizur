@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>বাকি হিসাব সফটওয়্যার</title>
+
+  <style>
+    :root {
+      --bg1: #f5f3ff;
+      --bg2: #ecfeff;
+      --bg3: #fdf2f8;
+      --card: rgba(255, 255, 255, 0.96);
+      --primary: #7c3aed;
+      --primary-2: #06b6d4;
+      --primary-3: #ec4899;
+      --success: #16a34a;
+      --success-2: #15803d;
+      --danger: #dc2626;
+      --danger-2: #b91c1c;
+      --info: #0284c7;
+      --info-2: #0369a1;
+      --warning: #d97706;
+      --warning-2: #b45309;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbe4f0;
+      --field-bg: #f8fbff;
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      --shadow-soft: 0 10px 24px rgba(124, 58, 237, 0.10);
+      --field-height: 54px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    html {
+      scrollbar-width: auto;
+      scrollbar-color: #7c3aed #e9d5ff;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.18), transparent 26%),
+        radial-gradient(circle at top right, rgba(6, 182, 212, 0.16), transparent 24%),
+        radial-gradient(circle at bottom center, rgba(236, 72, 153, 0.10), transparent 24%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 52%, var(--bg3) 100%);
+      background-attachment: fixed;
+      cursor: default;
+    }
+
+    body::-webkit-scrollbar {
+      width: 18px;
+      height: 18px;
+    }
+
+    body::-webkit-scrollbar-track {
+      background: linear-gradient(180deg, #f3e8ff, #e0f2fe, #fce7f3);
+      border-radius: 999px;
+      border: 3px solid rgba(255,255,255,0.65);
+    }
+
+    body::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--primary), var(--primary-2), var(--primary-3));
+      border-radius: 999px;
+      border: 3px solid #f8fafc;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    }
+
+    body::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #6d28d9, #0891b2, #db2777);
+    }
+
+    body::-webkit-scrollbar-corner {
+      background: #f8fafc;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app {
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .loginPage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .loginBox {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: 30px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 60px rgba(79, 70, 229, 0.16);
+      backdrop-filter: blur(14px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loginBox::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.10), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(6, 182, 212, 0.10), transparent 24%);
+      pointer-events: none;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brandLogo {
+      width: 78px;
+      height: 78px;
+      border-radius: 24px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: #fff;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2), var(--primary-3));
+      box-shadow: 0 18px 30px rgba(109, 40, 217, 0.24);
+    }
+
+    .brand h1 {
+      font-size: 26px;
+      margin-bottom: 8px;
+      color: #1e1b4b;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .fieldWrap {
+      position: relative;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--field-bg);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.25s ease;
+      color: var(--text);
+      appearance: none;
+      -webkit-appearance: none;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.9),
+        0 4px 10px rgba(148, 163, 184, 0.05);
+    }
+
+    input,
+    select {
+      height: var(--field-height);
+    }
+
+    textarea {
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    select {
+      cursor: pointer;
+      padding-right: 46px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #475569 50%),
+        linear-gradient(135deg, #475569 50%, transparent 50%);
+      background-position:
+        calc(100% - 22px) calc(50% - 3px),
+        calc(100% - 16px) calc(50% - 3px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #8ea0b8;
+      opacity: 1;
+    }
+
+    input:hover,
+    select:hover,
+    textarea:hover {
+      border-color: #c4b5fd;
+      transform: translateY(-1px);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow:
+        0 0 0 4px rgba(109, 40, 217, 0.10),
+        0 10px 24px rgba(109, 40, 217, 0.08);
+      transform: translateY(-1px);
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    button,
+    a.btn-link {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer !important;
+      transition: 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    button:hover,
+    a.btn-link:hover,
+    .clickableStat:hover,
+    .addToggleBtn:hover {
+      cursor: pointer !important;
+    }
+
+    button:active,
+    a.btn-link:active {
+      transform: scale(0.98);
+    }
+
+    .btn {
+      width: 100%;
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2), var(--primary-3));
+      box-shadow: 0 12px 24px rgba(109, 40, 217, 0.24);
+    }
+
+    .btn-success {
+      color: #fff;
+      background: linear-gradient(135deg, var(--success), var(--success-2));
+      box-shadow: 0 12px 24px rgba(22, 163, 74, 0.22);
+    }
+
+    .btn-danger {
+      color: #fff;
+      background: linear-gradient(135deg, var(--danger), var(--danger-2));
+      box-shadow: 0 12px 24px rgba(220, 38, 38, 0.18);
+    }
+
+    .btn-info {
+      color: #fff;
+      background: linear-gradient(135deg, var(--info), var(--info-2));
+      box-shadow: 0 12px 24px rgba(2, 132, 199, 0.18);
+    }
+
+    .btn-warning {
+      color: #fff;
+      background: linear-gradient(135deg, var(--warning), var(--warning-2));
+      box-shadow: 0 12px 24px rgba(217, 119, 6, 0.18);
+    }
+
+    .loginNote {
+      margin-top: 16px;
+      background: linear-gradient(180deg, #faf7ff 0%, #f0f9ff 100%);
+      border: 1px solid #ddd6fe;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.7;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .dashboard {
+      display: none;
+      min-height: 100vh;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .topbar {
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbarHead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .titleArea h2 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .titleArea p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .logoutBtn {
+      width: auto;
+      min-width: 96px;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+
+    .statsGrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .statCard {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid #e9eef7;
+      border-radius: 20px;
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+      transition: 0.25s ease;
+    }
+
+    .statCard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(124,58,237,0.05), rgba(6,182,212,0.05));
+      pointer-events: none;
+    }
+
+    .statCard h4,
+    .statCard p,
+    .statHint {
+      position: relative;
+      z-index: 1;
+    }
+
+    .statCard h4 {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .statCard p {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .statHint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #7c3aed;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .clickableStat {
+      cursor: pointer !important;
+    }
+
+    .clickableStat:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(124, 58, 237, 0.14);
+      border-color: #c4b5fd;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .card h3 {
+      font-size: 19px;
+      margin-bottom: 14px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+      margin-top: 8px;
+    }
+
+    .status {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .status.success {
+      display: block;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .status.error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .globalStatusWrap {
+      margin-bottom: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .toolbar .btn-info,
+    .toolbar .btn-warning {
+      width: 100%;
+    }
+
+    .searchWrap {
+      margin-top: 12px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .searchBox {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .formGrid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .fieldCard {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid #edf2f7;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .tableList,
+    .detailsList {
+      display: grid;
+      gap: 12px;
+    }
+
+    .entryCard {
+      border: 1px solid #dbe7f6;
+      border-radius: 20px;
+      padding: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .entryCard::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--primary), var(--primary-2), var(--primary-3));
+    }
+
+    .entryTop {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .entryMeta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .entryName {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .entryAddress {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .entryAmountInline {
+      flex-shrink: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #b91c1c;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 999px;
+      padding: 9px 14px;
+      white-space: nowrap;
+      box-shadow: 0 8px 18px rgba(244, 63, 94, 0.10);
+    }
+
+    .entryStats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .miniStat {
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid #e7eef8;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .miniStat h5 {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .miniStat p {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .detailRow {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .detailLine {
+      padding: 12px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid #e7eef8;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .detailLabel {
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .summaryHeader {
+      margin-top: 8px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .emptyBox {
+      text-align: center;
+      color: var(--muted);
+      padding: 22px 12px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 18px;
+      background: #f8fbff;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .footerNote {
+      text-align: center;
+      padding: 12px 0 18px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toggleAddCard {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .addToggleBtn {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, rgba(124,58,237,0.10), rgba(6,182,212,0.10), rgba(236,72,153,0.08));
+      color: #1e1b4b;
+      border-radius: 22px;
+      padding: 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1px rgba(124,58,237,0.10);
+    }
+
+    .addToggleBtn:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 0 0 1px rgba(124,58,237,0.12),
+        0 12px 24px rgba(124,58,237,0.10);
+    }
+
+    .addToggleLeft {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .addToggleIcon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2), var(--primary-3));
+      box-shadow: 0 10px 20px rgba(124,58,237,0.16);
+      flex-shrink: 0;
+    }
+
+    .addToggleText small {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .addToggleArrow {
+      font-size: 22px;
+      line-height: 1;
+      transition: transform 0.25s ease;
+      color: #475569;
+      flex-shrink: 0;
+    }
+
+    .toggleAddCard.open .addToggleArrow {
+      transform: rotate(180deg);
+    }
+
+    .collapsibleForm {
+      display: none;
+      padding: 0 18px 18px;
+      animation: fadeDown 0.25s ease;
+    }
+
+    .toggleAddCard.open .collapsibleForm {
+      display: block;
+    }
+
+    .nameHint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .searchHint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-top: -4px;
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .entryTop {
+        flex-direction: column;
+      }
+
+      .entryAmountInline {
+        font-size: 18px;
+      }
+
+      .entryStats {
+        grid-template-columns: 1fr;
+      }
+
+      .addToggleBtn {
+        padding: 16px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .dashboard {
+        padding: 20px;
+      }
+
+      .statsGrid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .formGrid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .fullWidth {
+        grid-column: span 2;
+      }
+
+      .tableList {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .searchBox {
+        grid-template-columns: 1fr auto auto;
+        align-items: end;
+      }
+
+      .toolbar .btn-info,
+      .toolbar .btn-warning {
+        width: auto;
+        min-width: 160px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="loginPage" id="loginPage">
+      <div class="loginBox">
+        <div class="brand">
+          <div class="brandLogo">৳</div>
+          <h1>হিসাব সফটওয়্যার</h1>
+          <p>বাকি, জমা ও গ্রাহকের তথ্য সহজে সংরক্ষণ করুন</p>
+        </div>
+
+        <div class="form-group">
+          <label for="username">ইউজারনেম</label>
+          <div class="fieldWrap">
+            <input type="text" id="username" placeholder="আপনার ইউজারনেম লিখুন" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">পাসওয়ার্ড</label>
+          <div class="fieldWrap">
+            <input type="password" id="password" placeholder="আপনার পাসওয়ার্ড লিখুন" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="login()">লগইন করুন</button>
+
+        <div class="loginNote">
+          নিরাপদ লগইন সিস্টেম সক্রিয় আছে
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard" id="dashboard">
+      <div class="topbar">
+        <div class="topbarHead">
+          <div class="titleArea">
+            <h2>ড্যাশবোর্ড</h2>
+            <p>গ্রাহকের নাম, ঠিকানা, বাকি ও জমা হিসাব এক জায়গায়</p>
+          </div>
+          <button class="btn btn-danger logoutBtn" onclick="logout()">লগআউট</button>
+        </div>
+
+        <div class="statsGrid">
+          <div class="statCard">
+            <h4>মোট এন্ট্রি</h4>
+            <p id="totalEntries">0</p>
+          </div>
+
+          <div class="statCard clickableStat" onclick="openCustomerSheetLink()" title="ক্লিক করলে নতুন ট্যাবে গ্রাহকের লিংক ওপেন হবে">
+            <h4>মোট গ্রাহক</h4>
+            <p id="totalCustomers">0</p>
+            <div class="statHint">ক্লিক করুন — নতুন ট্যাবে ওপেন হবে</div>
+          </div>
+
+          <div class="statCard">
+            <h4>মোট বাকি</h4>
+            <p id="totalDue">0</p>
+          </div>
+
+          <div class="statCard">
+            <h4>মোট জমা</h4>
+            <p id="totalPaid">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="globalStatusWrap">
+        <div id="globalStatus" class="status"></div>
+      </div>
+
+      <div class="card toggleAddCard" id="addAccountCard">
+        <button type="button" class="addToggleBtn" onclick="toggleAddAccountForm()">
+          <div class="addToggleLeft">
+            <div class="addToggleIcon">+</div>
+            <div class="addToggleText">
+              নতুন হিসাব যোগ করুন
+              <small>ক্লিক করলে ফর্ম দেখা যাবে</small>
+            </div>
+          </div>
+          <div class="addToggleArrow">⌄</div>
+        </button>
+
+        <div class="collapsibleForm" id="collapsibleForm">
+          <form id="entryForm" onsubmit="event.preventDefault(); submitEntry();">
+            <div class="formGrid">
+
+              <div class="fieldCard">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="customerName">নাম</label>
+                  <div class="fieldWrap">
+                    <select id="customerName" onchange="handleNameChange()">
+                      <option value="">নাম নির্বাচন করুন</option>
+                    </select>
+                  </div>
+                  <div class="nameHint">এখানে শুধু আগে জমা দেওয়া সর্বশেষ ১০টি নাম দেখাবে</div>
+                </div>
+              </div>
+
+              <div class="fieldCard hidden" id="newNameBox">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="newCustomerName">নতুন নাম</label>
+                  <div class="fieldWrap">
+                    <input type="text" id="newCustomerName" placeholder="নতুন নাম লিখুন" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="fieldCard">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="address">ঠিকানা</label>
+                  <div class="fieldWrap">
+                    <input type="text" id="address" placeholder="গ্রাহকের ঠিকানা লিখুন" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="fieldCard">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="due">বাকী</label>
+                  <div class="fieldWrap">
+                    <input type="number" id="due" min="0" placeholder="বাকীর পরিমাণ" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="fieldCard">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="paid">জমা</label>
+                  <div class="fieldWrap">
+                    <input type="number" id="paid" min="0" placeholder="জমার পরিমাণ" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="fieldCard fullWidth">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="description">বিবরণ</label>
+                  <div class="fieldWrap">
+                    <textarea id="description" placeholder="যেমন: চাল, ডাল, কিস্তি, দোকানের মালামাল"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button id="saveBtn" type="submit" class="btn btn-success" style="margin-top:14px;">ডাটা জমা দিন</button>
+            <div class="muted">বিবরণ, বাকী, জমা — যেকোনো একটি থাকলেই ডাটা সংরক্ষণ হবে।</div>
+          </form>
+
+          <div id="formStatus" class="status"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <button class="btn btn-info" onclick="refreshAllData()">রিফ্রেশ করুন</button>
+          <button class="btn btn-warning" onclick="downloadSheet()">হিসাব ডাউনলোড</button>
+        </div>
+
+        <div class="searchWrap">
+          <h3 style="margin-bottom:0;">নাম দিয়ে সার্চ</h3>
+
+          <div class="searchBox">
+            <div>
+              <label for="searchName">গ্রাহকের নাম</label>
+              <input
+                type="text"
+                id="searchName"
+                placeholder="নাম লিখে সার্চ করুন"
+                oninput="searchByName()"
+              />
+            </div>
+
+            <button class="btn btn-info" type="button" onclick="searchByName()">সার্চ</button>
+            <button class="btn btn-danger" type="button" onclick="clearSearch()">রিসেট</button>
+          </div>
+
+          <div class="searchHint">নাম লিখলে সেই গ্রাহকের সব লেনদেন, মোট বাকি, মোট জমা ও বিবরণ দেখা যাবে</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="listTitle">হিসাবের তালিকা</h3>
+        <div id="tableList" class="tableList">
+          <div class="emptyBox">ডাটা লোড হচ্ছে...</div>
+        </div>
+      </div>
+
+      <div class="footerNote">Smart Mobile Friendly হিসাব সফটওয়্যার</div>
+    </div>
+  </div>
+
+  <script>
+    const USERNAME = "admin";
+    const PASSWORD = "1234";
+
+    const API_URL = "https://script.google.com/macros/s/AKfycbyx9fv5-Czcbhw1CvjgZO4sk-iQ8Pdj-ygIjLhzmATJYNldz91fe7uQmwBaG4YYovZOqw/exec";
+
+    const GOOGLE_SHEET_DOWNLOAD_URL = "https://docs.google.com/spreadsheets/d/1UOYtXDBX87m6vZ_rzoQiIlwBFmXHs6Wrb_4SJzsymOM/export?format=xlsx";
+
+    const CUSTOMER_SHEET_LINK = "https://docs.google.com/spreadsheets/d/17_xNw6MNqpDaA6bfMmPUyuZuocptJqVfC04c3v7Uc9s/edit?usp=sharing";
+
+    const MAX_VISIBLE_NAMES = 10;
+
+    let customers = [];
+    let customerMap = {};
+    let entries = [];
+
+    function login() {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+
+      if (user === USERNAME && pass === PASSWORD) {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        refreshAllData();
+      } else {
+        alert("ভুল Username অথবা Password");
+      }
+    }
+
+    function logout() {
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("loginPage").style.display = "flex";
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      resetForm();
+      closeAddAccountForm();
+      clearGlobalStatus();
+      clearSearch();
+    }
+
+    function refreshAllData() {
+      loadNames();
+      loadEntries();
+    }
+
+    function toggleAddAccountForm() {
+      const card = document.getElementById("addAccountCard");
+      card.classList.toggle("open");
+    }
+
+    function closeAddAccountForm() {
+      const card = document.getElementById("addAccountCard");
+      card.classList.remove("open");
+    }
+
+    function openAddAccountForm() {
+      const card = document.getElementById("addAccountCard");
+      card.classList.add("open");
+    }
+
+    function openCustomerSheetLink() {
+      clearGlobalStatus();
+
+      if (!CUSTOMER_SHEET_LINK) {
+        showGlobalStatus("গ্রাহক লিংক পাওয়া যায়নি", "error");
+        return;
+      }
+
+      window.open(CUSTOMER_SHEET_LINK, "_blank", "noopener,noreferrer");
+    }
+
+    function showStatus(message, type) {
+      const box = document.getElementById("formStatus");
+      box.className = "status " + type;
+      box.textContent = message;
+    }
+
+    function clearStatus() {
+      const box = document.getElementById("formStatus");
+      box.className = "status";
+      box.textContent = "";
+    }
+
+    function showGlobalStatus(message, type) {
+      const box = document.getElementById("globalStatus");
+      box.className = "status " + type;
+      box.textContent = message;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearGlobalStatus() {
+      const box = document.getElementById("globalStatus");
+      box.className = "status";
+      box.textContent = "";
+    }
+
+    function resetForm() {
+      document.getElementById("entryForm").reset();
+      document.getElementById("newNameBox").classList.add("hidden");
+      document.getElementById("customerName").value = "";
+      document.getElementById("newCustomerName").value = "";
+      document.getElementById("address").value = "";
+      clearStatus();
+    }
+
+    function handleNameChange() {
+      const customerName = document.getElementById("customerName").value;
+      const newNameBox = document.getElementById("newNameBox");
+      const addressField = document.getElementById("address");
+
+      if (customerName === "__new__") {
+        newNameBox.classList.remove("hidden");
+        addressField.value = "";
+        return;
+      }
+
+      newNameBox.classList.add("hidden");
+      document.getElementById("newCustomerName").value = "";
+
+      if (customerName && customerMap[customerName]) {
+        addressField.value = customerMap[customerName].address || "";
+      } else {
+        addressField.value = "";
+      }
+    }
+
+    async function loadNames() {
+      try {
+        const res = await fetch(API_URL + "?action=names");
+        const data = await res.json();
+
+        customers = Array.isArray(data) ? data : [];
+
+        customerMap = {};
+        customers.forEach(item => {
+          const name = String(item.name || "").trim();
+          if (name) {
+            customerMap[name] = {
+              name,
+              address: String(item.address || "").trim()
+            };
+          }
+        });
+
+        renderNameDropdown();
+        updateStats();
+      } catch (error) {
+        console.error("Name load সমস্যা:", error);
+      }
+    }
+
+    function getLatestUniqueCustomers(limit = MAX_VISIBLE_NAMES) {
+      const seen = new Set();
+      const latest = [];
+
+      for (let i = customers.length - 1; i >= 0; i--) {
+        const item = customers[i] || {};
+        const name = String(item.name || "").trim();
+        const address = String(item.address || "").trim();
+
+        if (!name || seen.has(name)) continue;
+
+        seen.add(name);
+        latest.push({ name, address });
+
+        if (latest.length >= limit) break;
+      }
+
+      return latest;
+    }
+
+    function renderNameDropdown(selectedValue = "") {
+      const select = document.getElementById("customerName");
+      const visibleCustomers = getLatestUniqueCustomers(MAX_VISIBLE_NAMES);
+
+      let html = `<option value="">নাম নির্বাচন করুন</option>`;
+
+      visibleCustomers.forEach(item => {
+        const name = String(item.name || "").trim();
+        if (!name) return;
+
+        const safeName = escapeHtml(name);
+        const selected = selectedValue === name ? "selected" : "";
+        html += `<option value="${safeName}" ${selected}>${safeName}</option>`;
+      });
+
+      html += `<option value="__new__">+ নতুন নাম যোগ করুন</option>`;
+      select.innerHTML = html;
+    }
+
+    async function loadEntries() {
+      const list = document.getElementById("tableList");
+      list.innerHTML = `<div class="emptyBox">ডাটা লোড হচ্ছে...</div>`;
+
+      try {
+        const res = await fetch(API_URL + "?action=list");
+        const data = await res.json();
+        entries = Array.isArray(data) ? data : [];
+        updateStats();
+
+        const searchValue = document.getElementById("searchName").value.trim();
+        if (searchValue) {
+          searchByName();
+        } else {
+          renderEntries(entries);
+        }
+      } catch (error) {
+        console.error(error);
+        list.innerHTML = `<div class="emptyBox" style="color:#b91c1c;">ডাটা লোড করতে সমস্যা হয়েছে</div>`;
+      }
+    }
+
+    function getAggregatedDueList(data) {
+      const grouped = {};
+
+      (data || []).forEach(row => {
+        const name = String(row.name || "").trim();
+        const address = String(row.address || "").trim();
+        if (!name) return;
+
+        const due = Number(row.due || 0);
+        const paid = Number(row.paid || 0);
+
+        if (!grouped[name]) {
+          grouped[name] = {
+            name,
+            address,
+            due: 0,
+            paid: 0,
+            balance: 0
+          };
+        }
+
+        if (!grouped[name].address && address) {
+          grouped[name].address = address;
+        }
+
+        grouped[name].due += due;
+        grouped[name].paid += paid;
+        grouped[name].balance = grouped[name].due - grouped[name].paid;
+      });
+
+      return Object.values(grouped)
+        .filter(item => item.due > 0 || item.paid > 0 || item.balance !== 0)
+        .sort((a, b) => b.balance - a.balance || a.name.localeCompare(b.name, "bn"));
+    }
+
+    function renderEntries(data) {
+      const list = document.getElementById("tableList");
+      const title = document.getElementById("listTitle");
+      const summaryList = getAggregatedDueList(data);
+
+      title.textContent = "হিসাবের তালিকা";
+
+      if (!summaryList.length) {
+        list.innerHTML = `<div class="emptyBox">এখনও কোনো হিসাব পাওয়া যায়নি</div>`;
+        return;
+      }
+
+      list.className = "tableList";
+      list.innerHTML = summaryList.map(row => `
+        <div class="entryCard">
+          <div class="entryTop">
+            <div class="entryMeta">
+              <div class="entryName">${escapeHtml(row.name)}</div>
+              <div class="entryAddress">${row.address ? "ঠিকানা: " + escapeHtml(row.address) : "ঠিকানা দেওয়া নেই"}</div>
+            </div>
+            <div class="entryAmountInline">৳ ${formatNumber(row.balance)}</div>
+          </div>
+
+          <div class="entryStats">
+            <div class="miniStat">
+              <h5>মোট বাকি</h5>
+              <p>৳ ${formatNumber(row.due)}</p>
+            </div>
+            <div class="miniStat">
+              <h5>মোট জমা</h5>
+              <p>৳ ${formatNumber(row.paid)}</p>
+            </div>
+            <div class="miniStat">
+              <h5>বর্তমান বাকি</h5>
+              <p>৳ ${formatNumber(row.balance)}</p>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function searchByName() {
+      const keyword = document.getElementById("searchName").value.trim().toLowerCase();
+      const list = document.getElementById("tableList");
+      const title = document.getElementById("listTitle");
+
+      if (!keyword) {
+        renderEntries(entries);
+        return;
+      }
+
+      const filteredEntries = entries.filter(item =>
+        String(item.name || "").trim().toLowerCase().includes(keyword)
+      );
+
+      if (!filteredEntries.length) {
+        title.textContent = "সার্চ ফলাফল";
+        list.className = "detailsList";
+        list.innerHTML = `<div class="emptyBox">এই নামে কোনো তথ্য পাওয়া যায়নি</div>`;
+        return;
+      }
+
+      const grouped = {};
+      filteredEntries.forEach(item => {
+        const name = String(item.name || "").trim();
+        const address = String(item.address || "").trim();
+        const description = String(item.description || "").trim();
+        const due = Number(item.due || 0);
+        const paid = Number(item.paid || 0);
+        const date = String(item.date || item.createdAt || item.timestamp || "").trim();
+
+        if (!grouped[name]) {
+          grouped[name] = {
+            name,
+            address,
+            due: 0,
+            paid: 0,
+            balance: 0,
+            rows: []
+          };
+        }
+
+        if (!grouped[name].address && address) {
+          grouped[name].address = address;
+        }
+
+        grouped[name].due += due;
+        grouped[name].paid += paid;
+        grouped[name].balance = grouped[name].due - grouped[name].paid;
+
+        grouped[name].rows.push({
+          description,
+          due,
+          paid,
+          balance: due - paid,
+          date
+        });
+      });
+
+      const resultList = Object.values(grouped).sort((a, b) => a.name.localeCompare(b.name, "bn"));
+
+      title.textContent = "সার্চ ফলাফল";
+      list.className = "detailsList";
+
+      list.innerHTML = resultList.map(customer => `
+        <div class="entryCard">
+          <div class="entryTop">
+            <div class="entryMeta">
+              <div class="entryName">${escapeHtml(customer.name)}</div>
+              <div class="entryAddress">${customer.address ? "ঠিকানা: " + escapeHtml(customer.address) : "ঠিকানা দেওয়া নেই"}</div>
+            </div>
+            <div class="entryAmountInline">৳ ${formatNumber(customer.balance)}</div>
+          </div>
+
+          <div class="summaryHeader">সারাংশ</div>
+          <div class="entryStats">
+            <div class="miniStat">
+              <h5>মোট বাকি</h5>
+              <p>৳ ${formatNumber(customer.due)}</p>
+            </div>
+            <div class="miniStat">
+              <h5>মোট জমা</h5>
+              <p>৳ ${formatNumber(customer.paid)}</p>
+            </div>
+            <div class="miniStat">
+              <h5>বর্তমান বাকি</h5>
+              <p>৳ ${formatNumber(customer.balance)}</p>
+            </div>
+          </div>
+
+          <div class="summaryHeader">সকল তথ্য</div>
+          <div class="detailRow">
+            ${customer.rows.map((row, index) => `
+              <div class="detailLine">
+                <div><span class="detailLabel">ক্রমিক:</span> ${index + 1}</div>
+                <div><span class="detailLabel">বিবরণ:</span> ${row.description ? escapeHtml(row.description) : "বিবরণ নেই"}</div>
+                <div><span class="detailLabel">বাকী:</span> ৳ ${formatNumber(row.due)}</div>
+                <div><span class="detailLabel">জমা:</span> ৳ ${formatNumber(row.paid)}</div>
+                <div><span class="detailLabel">এই এন্ট্রির বাকি:</span> ৳ ${formatNumber(row.balance)}</div>
+                <div><span class="detailLabel">তারিখ:</span> ${row.date ? escapeHtml(row.date) : "তারিখ নেই"}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function clearSearch() {
+      const searchInput = document.getElementById("searchName");
+      if (searchInput) {
+        searchInput.value = "";
+      }
+
+      if (entries.length) {
+        renderEntries(entries);
+      }
+    }
+
+    function addRowInstantly(row) {
+      entries.unshift(row);
+      updateStats();
+
+      const currentSearch = document.getElementById("searchName").value.trim();
+      if (currentSearch) {
+        searchByName();
+      } else {
+        renderEntries(entries);
+      }
+    }
+
+    function updateStats() {
+      const totalEntries = entries.length;
+
+      const uniqueCustomerNames = new Set(
+        [...customers.map(item => String(item.name || "").trim()),
+         ...entries.map(item => String(item.name || "").trim())]
+        .filter(Boolean)
+      );
+
+      const totalCustomers = uniqueCustomerNames.size;
+      const totalDueRaw = entries.reduce((sum, item) => sum + Number(item.due || 0), 0);
+      const totalPaid = entries.reduce((sum, item) => sum + Number(item.paid || 0), 0);
+      const totalDue = totalDueRaw - totalPaid;
+
+      document.getElementById("totalEntries").textContent = formatNumber(totalEntries);
+      document.getElementById("totalCustomers").textContent = formatNumber(totalCustomers);
+      document.getElementById("totalDue").textContent = formatNumber(totalDue);
+      document.getElementById("totalPaid").textContent = formatNumber(totalPaid);
+    }
+
+    function downloadSheet() {
+      clearGlobalStatus();
+
+      if (!GOOGLE_SHEET_DOWNLOAD_URL) {
+        showGlobalStatus("ডাউনলোড লিংক পাওয়া যায়নি", "error");
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = GOOGLE_SHEET_DOWNLOAD_URL;
+      link.target = "_blank";
+      link.rel = "noopener";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    async function submitEntry() {
+      clearStatus();
+      clearGlobalStatus();
+
+      const nameSelect = document.getElementById("customerName");
+      const newName = document.getElementById("newCustomerName").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const description = document.getElementById("description").value.trim();
+      const due = document.getElementById("due").value.trim();
+      const paid = document.getElementById("paid").value.trim();
+      const saveBtn = document.getElementById("saveBtn");
+
+      let finalName = nameSelect.value;
+
+      if (finalName === "__new__") {
+        finalName = newName;
+      }
+
+      finalName = String(finalName).trim();
+
+      if (!API_URL) {
+        showStatus("দয়া করে আগে Apps Script Web App URL বসান", "error");
+        openAddAccountForm();
+        return;
+      }
+
+      if (!finalName) {
+        showStatus("দয়া করে নাম দিন", "error");
+        openAddAccountForm();
+        return;
+      }
+
+      if (!description && !due && !paid) {
+        showStatus("বিবরণ, বাকী অথবা জমা — যেকোনো একটি দিন", "error");
+        openAddAccountForm();
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "জমা হচ্ছে...";
+
+      const payload = {
+        action: "add",
+        name: finalName,
+        address: address || "",
+        description: description || "",
+        due: due || 0,
+        paid: paid || 0
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+          const cleanName = String(finalName).trim();
+          const cleanAddress = String(address || "").trim();
+
+          addRowInstantly({
+            name: cleanName,
+            address: cleanAddress,
+            description: description || "",
+            due: Number(due || 0),
+            paid: Number(paid || 0),
+            date: new Date().toLocaleString("bn-BD")
+          });
+
+          customers.push({
+            name: cleanName,
+            address: cleanAddress
+          });
+
+          customerMap[cleanName] = {
+            name: cleanName,
+            address: cleanAddress
+          };
+
+          renderNameDropdown(cleanName);
+          resetForm();
+          closeAddAccountForm();
+          showGlobalStatus("ডাটা সফলভাবে Google Sheet-এ জমা হয়েছে", "success");
+          loadNames();
+        } else {
+          showStatus(result.message || "ডাটা save হয়নি", "error");
+          openAddAccountForm();
+        }
+      } catch (error) {
+        console.error(error);
+        showStatus("সার্ভারে সমস্যা হয়েছে। Apps Script URL ঠিক আছে কিনা চেক করুন", "error");
+        openAddAccountForm();
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "ডাটা জমা দিন";
+      }
+    }
+
+    function formatNumber(value) {
+      return Number(value || 0).toLocaleString("en-IN");
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    document.getElementById("password").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        login();
+      }
+    });
+
+    document.getElementById("searchName").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        searchByName();
+      }
+    });
+  </script>
+</body>
+</html>
